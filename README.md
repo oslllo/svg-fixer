@@ -180,14 +180,6 @@ npm run lint
 npm run coverage # Generate LCOV after collecting coverage
 ```
 
-### Releases
-
-Releases run from `master` through Release Please. Conventional commits update the release PR; merging it creates the GitHub release and starts npm publishing. The workflow checks out that exact release tag, installs locked dependencies, runs tests on Node.js 24, checks package contents, and publishes with provenance.
-
-Repository settings must allow GitHub Actions to create pull requests. If bot-created release PRs need to trigger CI, set the optional `RELEASE_PLEASE_TOKEN` secret; otherwise the workflow uses `GITHUB_TOKEN`. For npm trusted publishing, configure this package's trusted publisher as GitHub Actions with owner `oslllo`, repository `svg-fixer`, and workflow filename `cd.release.yml`, and allow direct `npm publish`. The workflow supports OIDC authentication without an npm token. The existing `NPM_AUTH_TOKEN` secret remains a fallback when trusted publishing is not configured; it must be a valid token with publish permission and the appropriate 2FA bypass setting for automation. Prefer trusted publishing for future releases.
-
-If npm publishing fails after the GitHub release was created, run **CD/Release** manually from `master` and provide the existing release tag, such as `v6.0.0`. Only published, stable GitHub releases with matching package versions can be retried. Publishing an already published npm version will fail; this does not create or bump a version.
-
 ## Changelog and license
 
 See [CHANGELOG.md](CHANGELOG.md) for release history and [LICENSE](LICENSE) for the MIT license of SVG Fixer. Its tracing dependency, `oslllo-potrace`, is licensed separately under GPL-2.0.
