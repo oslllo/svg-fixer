@@ -158,7 +158,7 @@ This is rasterization followed by tracing, so curves and fine details can change
 
 The converter restores original root attributes and selected attributes from the first original path. It normalizes the root `viewBox` origin to `0 0`; do not assume every attribute or coordinate system is preserved exactly. Review the output for artwork with unusual fills, multiple colors, or offset view boxes.
 
-The current package depends on the published `oslllo-svg2` and `oslllo-potrace` **v5** releases, even though their sibling repositories may contain newer changes. Editing a sibling checkout does not automatically change the installed dependencies used here.
+The current package depends on the published **SVG2 v6** and **Potrace v5** releases, even though their sibling repositories may contain newer changes. Editing a sibling checkout does not automatically change the installed dependencies used here.
 
 ## Development
 
