@@ -162,6 +162,8 @@ The current package depends on the published `oslllo-svg2` and `oslllo-potrace` 
 
 ## Development
 
+CI runs on pull requests targeting `master`, pushes to `master`, and manual dispatch. Tests cover Node.js 22 and 24 on Linux, macOS, and Windows, plus Node.js 22.12.0 on Linux to verify the minimum supported version.
+
 The dependency overrides select patched `glob` and `minimatch` versions for the test tooling. Keep these overrides until upstream dependencies adopt the patched versions.
 
 ```sh
