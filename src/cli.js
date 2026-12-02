@@ -4,6 +4,7 @@
 
 const SVGFixer = require("../");
 const colors = require("ansi-colors");
+const fs = require("fs");
 var argvs = require("yargs/yargs")(process.argv.slice(2)); // eslint-disable-line no-magic-numbers
 
 argvs
@@ -55,8 +56,9 @@ const options = {
     await SVGFixer(source, destination, options).fix();
     process.exit(0); // eslint-disable-line no-process-exit, no-magic-numbers
   } catch (err) {
-    console.log("\n" + colors.red("ERR: " + err.message + "\n")); // eslint-disable-line no-console
-    console.log(colors.yellow("STACK: " + err.stack + "\n")); // eslint-disable-line no-console
+    const message = "\n" + colors.red("ERR: " + err.message + "\n") +
+      colors.yellow("STACK: " + err.stack + "\n");
+    fs.writeSync(process.stdout.fd, message);
     process.exit(1); // eslint-disable-line no-process-exit, no-magic-numbers
   }
 })();
