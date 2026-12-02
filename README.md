@@ -26,7 +26,7 @@ Convert SVG strokes and shapes into a single filled path for icon fonts and othe
 
 ## Installation
 
-**Requires Node.js 18 or later**, as declared by the current package. CI currently tests Node.js 18 and 20 on Linux, macOS, and Windows.
+**Requires Node.js 22.12 or later.** CI tests Node.js 22 and 24 on Linux, macOS, and Windows.
 
 ```sh
 npm install oslllo-svg-fixer
@@ -158,9 +158,13 @@ This is rasterization followed by tracing, so curves and fine details can change
 
 The converter restores original root attributes and selected attributes from the first original path. It normalizes the root `viewBox` origin to `0 0`; do not assume every attribute or coordinate system is preserved exactly. Review the output for artwork with unusual fills, multiple colors, or offset view boxes.
 
-The current package depends on `oslllo-svg2` and `oslllo-potrace` **v3**, even though their sibling repositories may contain newer versions. Editing a sibling checkout does not automatically change the installed dependencies used here.
+The current package depends on the published **SVG2 v6** and **Potrace v6** releases, even though their sibling repositories may contain newer changes. Editing a sibling checkout does not automatically change the installed dependencies used here.
 
 ## Development
+
+CI runs on pull requests targeting `master`, pushes to `master`, and manual dispatch. Tests cover Node.js 22 and 24 on Linux, macOS, and Windows, plus Node.js 22.12.0 on Linux to verify the minimum supported version.
+
+The dependency overrides select patched `glob` and `minimatch` versions for the test tooling. Keep these overrides until upstream dependencies adopt the patched versions.
 
 ```sh
 npm ci

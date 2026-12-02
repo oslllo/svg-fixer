@@ -1,39 +1,108 @@
-
 name: CD/Release
 
 on:
   push:
     branches:
       - master
+  workflow_dispatch:
+    inputs:
+      release-tag:
+        description: Existing stable GitHub release tag to retry publishing (for example, v6.0.0)
+        required: true
+        type: string
+
+concurrency:
+  group: npm-release-${{ github.repository }}
+  cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: google-github-actions/release-please-action@v3
+      - name: Create or update the release PR and GitHub release
+        uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
         id: release
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           release-type: node
-          package-name: oslllo-svg-fixer
-      # The logic below handles the npm publication:
-      - uses: actions/checkout@v2
-        # these if statements ensure that a publication only occurs when
-        # a new release is created:
-        if: ${{ steps.release.outputs.release_created }}
-      - uses: actions/setup-node@v1
-        with:
-          node-version: 18
-          registry-url: 'https://registry.npmjs.org'
-        if: ${{ steps.release.outputs.release_created }}
-      # if you are using Yarn, substitute the command below with `yarn install --frozen-lockfile`
-      - run: npm install
-        if: ${{ steps.release.outputs.release_created }}
-      - run: npm publish
+          target-branch: master
+          include-component-in-tag: false
+
+  publish:
+    needs: release-please
+    if: >-
+      ${{ always() && !cancelled() && github.ref == 'refs/heads/master' &&
+          ((needs.release-please.result == 'success' &&
+            needs.release-please.outputs.release_created == 'true') ||
+           github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Validate the existing GitHub release
+        id: release-tag
         env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_AUTH_TOKEN}}
-        if: ${{ steps.release.outputs.release_created }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release-tag || needs.release-please.outputs.tag_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a stable release tag such as v6.0.0."
+            exit 1
+          fi
+          UNPUBLISHABLE=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')
+          if [[ "$UNPUBLISHABLE" != "false" ]]; then
+            echo "The GitHub release must be published and must not be a prerelease."
+            exit 1
+          fi
+          printf 'tag=%s\n' "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the exact release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release-tag.outputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Node.js for publishing
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Verify the package version matches the release tag
+        env:
+          RELEASE_TAG: ${{ steps.release-tag.outputs.tag }}
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const { version } = require('./package.json');
+          assert.equal(`v${version}`, process.env.RELEASE_TAG,
+            'Package version does not match the release tag');
+          JS
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Test the release
+        run: npm test
+
+      - name: Check the package contents
+        run: npm pack --dry-run
+
+      - name: Publish to npm with provenance
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
