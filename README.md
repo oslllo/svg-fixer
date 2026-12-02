@@ -1,110 +1,181 @@
+![SVG Fixer cover](docs/images/cover.png)
+
 # SVG Fixer
 
-![Cover Image](docs/images/cover.png)
+Convert SVG strokes and shapes into a single filled path for icon fonts and other tools that require path outlines.
 
 [![CI/Test](https://github.com/oslllo/svg-fixer/actions/workflows/ci.test.yml/badge.svg)](https://github.com/oslllo/svg-fixer/actions/workflows/ci.test.yml)
 [![npm](https://img.shields.io/npm/v/oslllo-svg-fixer)](https://www.npmjs.com/package/oslllo-svg-fixer)
-[![Coveralls github](https://img.shields.io/coveralls/github/oslllo/svg-fixer)](https://coveralls.io/github/oslllo/svg-fixer)
+[![Coverage](https://img.shields.io/coveralls/github/oslllo/svg-fixer)](https://coveralls.io/github/oslllo/svg-fixer)
 
-🎉 v3.0.0 Is now 11x faster thanks to @ericfennis, see [#89](https://github.com/oslllo/svg-fixer/pull/89).
+![Stroke-to-fill conversion](docs/images/demo.gif)
 
-🎉 v2.0.0 Removed `Canvas & JSDOM` no more slow `npm install` cycles.
+## Contents
 
-Attempts to fix your svg by turning it into a fill / single path (and making it font compatible as a bonus).
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Files and directories](#files-and-directories)
+- [SVG strings and Buffers](#svg-strings-and-buffers)
+- [Options](#options)
+- [Command line](#command-line)
+- [How conversion works](#how-conversion-works)
+- [Development](#development)
+- [Changelog and license](#changelog-and-license)
 
-## Convert SVG Strokes To Fills
+## Installation
 
----
+**Requires Node.js 18 or later**, as declared by the current package. CI currently tests Node.js 18 and 20 on Linux, macOS, and Windows.
 
-![Strokes To Files Demo](docs/images/demo.gif)
-
----
-
-## Documentation, Installation, and Usage Instructions
-
-See the full installation and usage documentation [HERE](https://docs-oslllo-com.onrender.com/svg-fixer/master/).
-
-### The Objective
-
-I wanted to convert some `svg icons` to `fonts` using tools like [icomoon.io](https://icomoon.io/app/#/select), [fontello.com](http://fontello.com) and [webfont](https://www.npmjs.com/package/webfont)
-
-### The Problem / Why
-
-If your svg containts `strokes` or any tags besides a single `path` e.g `polygon` `rect` `line` etc, you will get these errors when trying to convert them into fonts.
-
----
-
-### Example
-
-##### SVG
-
-`Icon` -> <small>we will be using in this example</small>
-
-![SVG Icon](docs/images/svg-icon.png)
-
-`Code` -> <small>for the icon</small>
-
-```xml
-<svg
-xmlns="http://www.w3.org/2000/svg"
-width="24"
-height="24"
-viewBox="0 0 24 24"
-fill="none"
-stroke="currentColor"
-stroke-width="2"
-stroke-linecap="round"
-stroke-linejoin="round">
-<rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-<line x1="9" y1="9" x2="15" y2="15" />
-<line x1="15" y1="9" x2="9" y2="15" />
-</svg>
+```sh
+npm install oslllo-svg-fixer
+# Or:
+yarn add oslllo-svg-fixer
 ```
 
----
+This README describes the current source on `master`. Check the release's requirements when using an older package version.
 
-### Errors
+## Quick start
 
-When we try to convert this `SVG` into a font using one of these `SVG To Font` conversion tools we get the following errors.
+```js
+const fs = require("node:fs");
+const SVGFixer = require("oslllo-svg-fixer");
 
-| [icomoon.io](https://icomoon.io/app/#/select) error                              | [fontello.com](http://fontello.com) error                                           | [webfont](https://www.npmjs.com/package/webfont) error                           |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| [![Icomoon Error](docs/images/icomoon-error.png)](docs/images/icomoon-error.png) | [![Fontello Error](docs/images/fontello-error.png)](docs/images/fontello-error.png) | [![Webfont Error](docs/images/webfont-error.png)](docs/images/webfont-error.png) |
+async function main() {
+  fs.mkdirSync("fixed", { recursive: true });
+  await SVGFixer("icons", "fixed").fix();
+  console.log("Saved fixed icons");
+}
 
-<!-- ### WHAT HAPPENDS IF WE IGNORE THESE ERRORS? -->
-
-### Ignoring The Errors
-
-<!-- ### What Happends If We Ignore These Errors? -->
-
-What happends if you ignore these errors? well, the font pack with the icon(s) will come out `"corrupt/incorrect"`, `different than expected` or `not even render at all` (blank).
-
-### Results From Ignoring The Errors
-
-> The icon not showning up or rendering in the font pack when we ignore the errors and just create the font anyway.
-
-| [icomoon.io](https://icomoon.io/app/#/select) blank                              | [fontello.com](http://fontello.com) blank                                           | [webfont](https://www.npmjs.com/package/webfont) blank <small style="color: #9a9a9a">using [fontdrop.info](https://fontdrop.info) to preview the font</small> |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [![Icomoon Blank](docs/images/icomoon-blank.png)](docs/images/icomoon-blank.png) | [![Fontello Blank](docs/images/fontello-blank.png)](docs/images/fontello-blank.png) | [![Webfont Blank](docs/images/webfont-blank.png)](docs/images/webfont-blank.png)                                                                              |
-
-### The Solution
-
-I created this `package` to solve this issue, now you can `"fix"` svg icons to make then font compatable by running them through `SVGFixer`.
-
-### Fixing The Icon
-
-The icon in a font pack after we run it through [`SVGFixer()`](https://github.com/oslllo/svg-fixer).
-
-| [icomoon.io](https://icomoon.io/app/#/select) fixed                              | [fontello.com](http://fontello.com) fixed                                           | [webfont](https://www.npmjs.com/package/webfont) fixed <small style="color: #9a9a9a">using [fontdrop.info](https://fontdrop.info) to preview the font</small> |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [![Icomoon Fixed](docs/images/icomoon-fixed.png)](docs/images/icomoon-fixed.png) | [![Fontello Fixed](docs/images/fontello-fixed.png)](docs/images/fontello-fixed.png) | [![Webfont Fixed](docs/images/webfont-fixed.png)](docs/images/webfont-fixed.png)                                                                              |
-
----
-
-### Fixed SVG Code
-
-```xml
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.620 2.025 C 4.212 2.105,4.087 2.139,3.870 2.227 C 2.989 2.585,2.321 3.364,2.076 4.320 C 1.993 4.647,1.992 19.351,2.076 19.677 C 2.357 20.776,3.117 21.553,4.260 21.915 C 4.439 21.971,5.243 21.979,11.820 21.990 C 16.818 21.998,19.268 21.989,19.453 21.960 C 20.643 21.777,21.620 20.876,21.924 19.680 C 22.007 19.352,22.008 4.648,21.924 4.323 C 21.617 3.126,20.660 2.233,19.480 2.043 C 19.234 2.003,4.819 1.986,4.620 2.025 M19.340 4.066 C 19.455 4.105,19.603 4.201,19.701 4.299 C 20.025 4.623,20.000 3.977,20.000 12.000 C 20.000 20.023,20.025 19.377,19.701 19.701 C 19.377 20.025,20.023 20.000,12.000 20.000 C 3.975 20.000,4.623 20.025,4.298 19.700 C 3.974 19.376,3.998 20.028,4.010 11.918 L 4.020 4.700 4.131 4.511 C 4.256 4.298,4.449 4.136,4.670 4.057 C 4.793 4.013,6.104 4.003,11.983 4.002 C 18.548 4.000,19.162 4.006,19.340 4.066 M8.643 8.069 C 8.291 8.193,8.000 8.614,8.000 9.000 C 8.000 9.080,8.030 9.234,8.066 9.343 C 8.123 9.517,8.276 9.685,9.354 10.770 L 10.577 12.000 9.354 13.230 C 8.276 14.315,8.123 14.483,8.066 14.657 C 7.936 15.046,8.021 15.423,8.299 15.701 C 8.577 15.979,8.954 16.064,9.343 15.934 C 9.517 15.877,9.685 15.724,10.770 14.646 L 12.000 13.423 13.230 14.646 C 14.315 15.724,14.483 15.877,14.657 15.934 C 15.046 16.064,15.423 15.979,15.701 15.701 C 15.979 15.423,16.064 15.046,15.934 14.657 C 15.877 14.483,15.724 14.315,14.646 13.230 L 13.423 12.000 14.646 10.770 C 15.724 9.685,15.877 9.517,15.934 9.343 C 16.064 8.954,15.979 8.577,15.701 8.299 C 15.423 8.021,15.046 7.936,14.657 8.066 C 14.483 8.123,14.315 8.276,13.230 9.354 L 12.000 10.577 10.770 9.354 C 9.685 8.276,9.517 8.123,9.343 8.066 C 9.102 7.985,8.877 7.986,8.643 8.069 " stroke="none" fill="black" fill-rule="evenodd"></path></svg>
+main().catch(console.error);
 ```
 
----
+The following examples use the same `SVGFixer` import. Examples containing `await` belong inside an async function.
+
+## Files and directories
+
+`SVGFixer(source, destination, options?)` creates an instance, with or without `new`.
+
+| Parameter | Meaning |
+| --- | --- |
+| `source` | Path to one `.svg` file or a directory containing `.svg` files |
+| `destination` | Output directory; must already exist by default |
+| `options` | Optional conversion settings described below |
+
+Directory discovery processes lowercase `*.svg` files directly inside the source directory; it does not recurse into subdirectories. Output files keep their original basenames. Existing output files with the same names are overwritten, so choose a separate destination when retaining the originals.
+
+```js
+// One file; destination is still a directory.
+const fixer = await SVGFixer("icons/example.svg", "fixed").fix();
+
+// All SVGs immediately inside a directory.
+await SVGFixer("icons", "fixed", { traceResolution: 1200 }).fix();
+```
+
+`.fix()` returns a Promise resolving to the fixer instance. With a callback, it returns the instance immediately and calls `callback(err, fixer)` when processing finishes:
+
+```js
+SVGFixer("icons", "fixed").fix((err, fixer) => {
+  if (err) {
+    console.error(err);
+    return;
+  }
+  console.log(`Saved ${fixer.source.length} icons`);
+});
+```
+
+Constructor validation can throw synchronously, including when paths are invalid. Handle conversion failures through Promise rejections or callback errors.
+
+## SVG strings and Buffers
+
+`SVGFixer.fixString(svg, resolution = 600)` accepts SVG markup as a string or Buffer and returns a Promise resolving to fixed SVG markup. It does not read a file path, write files, or use a callback.
+
+```js
+const source = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="black" stroke-width="2"/></svg>';
+
+const fixed = await SVGFixer.fixString(source);
+const higherResolution = await SVGFixer.fixString(Buffer.from(source), 1200);
+```
+
+Invalid input types throw synchronously; rendering and tracing errors reject the returned Promise.
+
+## Options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `showProgressBar` | `false` | Show progress while processing files |
+| `throwIfDestinationDoesNotExist` | `true` | Throw when the output directory is missing |
+| `traceResolution` | `600` | Width in pixels of the raster image used for tracing; height follows the original aspect ratio |
+
+A larger trace resolution can improve detail at the cost of processing time and memory. Use a positive resolution. This value controls the intermediate image, not the final SVG's intended dimensions.
+
+```js
+await SVGFixer("icons", "fixed", {
+  showProgressBar: true,
+  throwIfDestinationDoesNotExist: false,
+  traceResolution: 600,
+}).fix();
+```
+
+With `throwIfDestinationDoesNotExist: false`, the destination directory is created if missing. Its parent directory must already exist; creation is not recursive.
+
+## Command line
+
+Use the locally installed binary:
+
+```sh
+npx oslllo-svg-fixer --source icons --destination fixed
+npx oslllo-svg-fixer -s icons/example.svg -d fixed --trace-resolution 1200
+npx oslllo-svg-fixer -s icons -d fixed --strict-destination=false --show-progress=false
+npx oslllo-svg-fixer --help
+```
+
+Or install globally:
+
+```sh
+npm install --global oslllo-svg-fixer
+oslllo-svg-fixer -s icons -d fixed
+```
+
+| Flag | Alias | Default | Meaning |
+| --- | --- | --- | --- |
+| `--source` | `-s` | Required | Source file or directory |
+| `--destination` | `-d` | Required | Output directory |
+| `--strict-destination` | `--sd` | `true` | Require the destination to exist |
+| `--show-progress` | `--sp` | `true` | Show progress; enabled by default in the CLI |
+| `--trace-resolution` | `--tr` | `600` | Intermediate raster width |
+| `--help` | | | Show usage |
+| `--version` | | | Show package version |
+
+Pass source and destination as named flags. Exit code `0` means success; `1` means failure.
+
+## How conversion works
+
+SVG Fixer uses **SVG2** to render an enlarged SVG as a PNG, then **Potrace** to trace the image into one path containing the outlines. File conversions run through a Piscina worker pool. `fixString()` calls the conversion pipeline directly.
+
+This is rasterization followed by tracing, so curves and fine details can change. The result is intended for monochrome icon outlines, rather than preserving multicolor artwork, text, filters, or SVG structure. The generated path uses `stroke="none"` and `fill-rule="evenodd"`.
+
+The converter restores original root attributes and selected attributes from the first original path. It normalizes the root `viewBox` origin to `0 0`; do not assume every attribute or coordinate system is preserved exactly. Review the output for artwork with unusual fills, multiple colors, or offset view boxes.
+
+The current package depends on `oslllo-svg2` and `oslllo-potrace` **v3**, even though their sibling repositories may contain newer versions. Editing a sibling checkout does not automatically change the installed dependencies used here.
+
+## Development
+
+```sh
+npm ci
+npm test
+```
+
+`npm test` runs the main tests, output checks, and ESLint with coverage collection. Main tests include file and string conversion, options, paths, callbacks, progress, and the CLI. Output tests compare rendering and inspect paths and attributes.
+
+```sh
+npm run test:all  # Main tests followed by output checks, without lint
+npm run test:cli  # CLI tests only
+npm run lint
+npm run coverage # Generate LCOV after collecting coverage
+```
+
+## Changelog and license
+
+See [CHANGELOG.md](CHANGELOG.md) for release history and [LICENSE](LICENSE) for the MIT license of SVG Fixer. Its tracing dependency, `oslllo-potrace`, is licensed separately under GPL-2.0.
+
+Created by [oslllo](https://github.com/oslllo). The project was built to prepare icons for tools such as IcoMoon, Fontello, and webfont. Conversion uses SVG2 and Potrace; worker processing uses Piscina.

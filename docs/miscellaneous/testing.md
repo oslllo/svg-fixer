@@ -1,5 +1,0 @@
-# Testing
-
-```shell
-npm test
-```
