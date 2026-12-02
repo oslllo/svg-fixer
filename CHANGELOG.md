@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.0.0](https://github.com/oslllo/svg-fixer/compare/v6.0.1...v7.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* upgrade to patched Potrace v6
+* upgrade to patched SVG2 v6
+* upgrade vulnerable runtime and test dependencies
+
+### Bug Fixes
+
+* **cli:** flush error output before exiting ([d5d1193](https://github.com/oslllo/svg-fixer/commit/d5d11935192fdeae4c8a913a22da59927d4a9479))
+* upgrade to patched Potrace v6 ([bc0e5af](https://github.com/oslllo/svg-fixer/commit/bc0e5af54568bcbb6764c0435f83aee0f4dc491a))
+* upgrade to patched SVG2 v6 ([b82f0db](https://github.com/oslllo/svg-fixer/commit/b82f0db7627bccbe76756512bc2c8a1a319331dd))
+* upgrade vulnerable runtime and test dependencies ([b530357](https://github.com/oslllo/svg-fixer/commit/b530357e560c3397708c76cde58f42a57f0bcfda))
+
 ## [6.0.1](https://github.com/oslllo/svg-fixer/compare/v6.0.0...v6.0.1) (2025-12-22)
 
 
