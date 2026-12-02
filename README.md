@@ -8,6 +8,8 @@ Convert SVG strokes and shapes into a single filled path for icon fonts and othe
 [![npm](https://img.shields.io/npm/v/oslllo-svg-fixer)](https://www.npmjs.com/package/oslllo-svg-fixer)
 [![Coverage](https://img.shields.io/coveralls/github/oslllo/svg-fixer)](https://coveralls.io/github/oslllo/svg-fixer)
 
+🎉 v3.0.0 is now 11x faster thanks to [@ericfennis](https://github.com/ericfennis). See [PR #89](https://github.com/oslllo/svg-fixer/pull/89).
+
 ![Stroke-to-fill conversion](docs/images/demo.gif)
 
 ## Contents
